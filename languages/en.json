@@ -1,0 +1,16 @@
+{
+  "VTM20Importer": {
+    "Dialog": {
+      "Title": "Import VTM20 Character",
+      "ConfirmText": "Import <strong>{character}</strong> into <strong>{actor}</strong>? Character values will be replaced; manually created items will remain.",
+      "ImportButton": "Import JSON",
+      "CancelButton": "Cancel"
+    },
+    "Notifications": {
+      "VampireOnly": "Import is supported only for Vampire actors.",
+      "InvalidFile": "Could not read the character file: {message}",
+      "Complete": "Imported {name}. Items created: {created}, updated: {updated}.",
+      "Failed": "Import failed: {message}"
+    }
+  }
+}

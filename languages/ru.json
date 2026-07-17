@@ -1,0 +1,16 @@
+{
+  "VTM20Importer": {
+    "Dialog": {
+      "Title": "Импорт персонажа VTM20",
+      "ConfirmText": "Импортировать <strong>{character}</strong> в лист <strong>{actor}</strong>? Значения персонажа будут заменены; предметы, созданные вручную, останутся.",
+      "ImportButton": "Импортировать JSON",
+      "CancelButton": "Отмена"
+    },
+    "Notifications": {
+      "VampireOnly": "Импорт поддерживается только для актёров типа Vampire.",
+      "InvalidFile": "Не удалось прочитать файл персонажа: {message}",
+      "Complete": "Персонаж {name} импортирован. Создано элементов: {created}, обновлено: {updated}.",
+      "Failed": "Импорт не выполнен: {message}"
+    }
+  }
+}
