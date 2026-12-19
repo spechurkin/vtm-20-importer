@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check scripts/module.js && node --check scripts/importer.js && node --check scripts/parser.js"
+    "check": "node --check scripts/module.js && node --check scripts/importer.js && node --check scripts/parser.js && mode --check scripts/pc-importer.js"
   }
 }
 
