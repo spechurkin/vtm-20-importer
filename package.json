@@ -1,6 +1,6 @@
 {
   "name": "vtm-20-importer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {

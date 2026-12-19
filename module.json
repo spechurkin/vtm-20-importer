@@ -2,10 +2,10 @@
   "id": "vtm-20-importer",
   "title": "VTM20 Character Importer",
   "description": "Импортер листа Вампира в Foundry VTT с сайта trechkalov.com",
-  "version": "1.1.0",
+  "version": "[version]",
   "compatibility": {
     "minimum": "13",
-    "verified": "13",
+    "verified": "14",
     "maximum": "14"
   },
   "authors": [
@@ -48,6 +48,6 @@
   "readme": "README.md",
   "url": "https://github.com/spechurkin/vtm-20-importer",
   "manifest": "https://github.com/spechurkin/vtm-20-importer/releases/latest/download/module.json",
-  "download": "https://github.com/spechurkin/vtm-20-importer/releases/download/1.1.0/vtm-20-importer.zip"
+  "download": "https://github.com/spechurkin/vtm-20-importer/releases/download/[version]/vtm-20-importer.zip"
 }
 
