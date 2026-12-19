@@ -3,12 +3,13 @@
     "Dialog": {
       "Title": "Import VTM20 Character",
       "ConfirmText": "Import <strong>{character}</strong> into <strong>{actor}</strong>? Character values will be replaced; manually created items will remain.",
-      "ConfirmPCText": "Import <strong>{character}</strong> into PC <strong>{actor}</strong>? If needed, Vampire [modern] will be installed, replacing the current template and some sheet settings. Character values will be replaced.",
+      "ConfirmPCText": "Import <strong>{character}</strong> into PC <strong>{actor}</strong>? If needed, {template} will be installed, replacing the current template and some sheet settings. Character values will be replaced.",
       "ImportButton": "Import JSON",
       "CancelButton": "Cancel"
     },
     "Notifications": {
-      "VampireOnly": "Import is supported only for Vampire and PC actors.",
+      "UnsupportedActor": "Import is supported only for Vampire, Mage, Changeling, and PC actors.",
+      "PresetMismatch": "Preset {preset} requires a {expected} or PC actor, but this sheet is {actual}.",
       "InvalidFile": "Could not read the character file: {message}",
       "Complete": "Imported {name}. Items created: {created}, updated: {updated}.",
       "Failed": "Import failed: {message}"

@@ -1,9 +1,10 @@
 import {chooseAndImportCharacter} from "./importer.js";
+import {SIMPLE_ACTOR_TYPES} from "./parser.js";
 
 Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
     const actor = sheet.actor ?? sheet.object;
     if (game.system.id !== "worldofdarkness") return;
-    if (actor?.type !== "Vampire" || !actor.isOwner) return;
+    if (!SIMPLE_ACTOR_TYPES.includes(actor?.type) || !actor.isOwner) return;
     if (buttons.some((button) => button.class === "vtm20-import-character")) return;
 
     buttons.unshift({

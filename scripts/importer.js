@@ -1,11 +1,19 @@
-import {buildActorUpdate, buildItemSpecs, getCharacterName, parseCharacterExport} from "./parser.js";
+import {
+    SIMPLE_ACTOR_TYPES,
+    buildActorUpdate,
+    buildItemSpecs,
+    getCharacterName,
+    getPresetConfig,
+    parseCharacterExport
+} from "./parser.js";
 import {importPCCharacter} from "./pc-importer.js";
 
 export const MODULE_ID = "vtm-20-importer";
+const SUPPORTED_ACTOR_TYPES = [...SIMPLE_ACTOR_TYPES, "PC"];
 
 export async function chooseAndImportCharacter(actor, sheet) {
-    if (!["Vampire", "PC"].includes(actor?.type)) {
-        ui.notifications.warn(game.i18n.localize("VTM20Importer.Notifications.VampireOnly"));
+    if (!SUPPORTED_ACTOR_TYPES.includes(actor?.type)) {
+        ui.notifications.warn(game.i18n.localize("VTM20Importer.Notifications.UnsupportedActor"));
         return;
     }
 
@@ -19,6 +27,16 @@ export async function chooseAndImportCharacter(actor, sheet) {
         console.error(`${MODULE_ID} | Invalid import file`, error);
         ui.notifications.error(game.i18n.format("VTM20Importer.Notifications.InvalidFile", {
             message: error.message
+        }));
+        return;
+    }
+
+    const config = getPresetConfig(character);
+    if (actor.type !== "PC" && actor.type !== config.actorType) {
+        ui.notifications.error(game.i18n.format("VTM20Importer.Notifications.PresetMismatch", {
+            preset: character.sheet.preset,
+            expected: config.actorType,
+            actual: actor.type
         }));
         return;
     }
@@ -46,21 +64,30 @@ export async function importCharacter(actor, character) {
     if (actor.type === "PC") {
         return importPCCharacter(actor, character);
     }
-    if (actor.type !== "Vampire") {
-        throw new Error("Only Vampire and PC actors are supported.");
+
+    const config = getPresetConfig(character);
+    if (!config) {
+        throw new Error(`Unsupported character preset: ${character?.sheet?.preset ?? "unknown"}.`);
+    }
+    if (actor.type !== config.actorType) {
+        throw new Error(`Preset ${character.sheet.preset} requires a ${config.actorType} or PC actor, got ${actor.type}.`);
     }
 
     const update = buildActorUpdate(character);
-    applyVampireChoice(update, "clan", character.sheet.profile?.clan);
-    applyVampireChoice(update, "sect", character.sheet.profile?.sect);
+    // Secondary Dark Ages abilities are imported as Trait items on simple Vampire actors.
+    for (const key of Object.keys(config.secondaryAbilities ?? {})) {
+        delete update[`system.abilities.${key}.value`];
+        delete update[`system.abilities.${key}.isvisible`];
+    }
+
+    applySimpleChoices(update, character, config);
 
     update[`flags.${MODULE_ID}.sourceVersion`] = character.version;
     update[`flags.${MODULE_ID}.preset`] = character.sheet.preset;
     update[`flags.${MODULE_ID}.lastImportedAt`] = new Date().toISOString();
     await actor.update(update);
 
-    const itemResult = await synchronizeItems(actor, buildItemSpecs(character));
-    return itemResult;
+    return synchronizeItems(actor, buildItemSpecs(character, {isPC: false}));
 }
 
 export async function synchronizeItems(actor, specs) {
@@ -105,7 +132,29 @@ function findExistingItem(items, spec) {
     return items.find((item) => item.getFlag(MODULE_ID, "sourceKey") === spec.sourceKey);
 }
 
-function applyVampireChoice(update, field, rawValue) {
+function applySimpleChoices(update, character, config) {
+    const profile = character.sheet.profile ?? {};
+    const bio = game.worldofdarkness?.bio ?? {};
+
+    if (config.kind === "vampire") {
+        applyChoice(update, "clan", profile.clan, bio.clan);
+        applyChoice(update, "sect", profile.sect, bio.sect);
+    } else if (config.kind === "mage") {
+        applyChoice(update, "affiliation", profile.affiliation, bio.affiliation);
+        applyChoice(update, "sect", profile.sect, flattenChoices(bio.magesect));
+    } else if (config.kind === "changeling") {
+        applyChoice(update, "kith", profile.kith, flattenChoices(bio.kith?.general));
+    }
+}
+
+function flattenChoices(value) {
+    if (!value || typeof value !== "object") return [];
+    return Object.values(value).flatMap((entry) => (
+        entry && typeof entry === "object" ? Object.values(entry) : [entry]
+    ));
+}
+
+function applyChoice(update, field, rawValue, rawChoices) {
     const value = String(rawValue ?? "").trim();
     if (!value) {
         update[`system.${field}`] = "";
@@ -113,8 +162,8 @@ function applyVampireChoice(update, field, rawValue) {
         return;
     }
 
-    const choices = game.worldofdarkness?.bio?.[field] ?? {};
-    const match = Object.values(choices).find((choice) => {
+    const choices = Array.isArray(rawChoices) ? rawChoices : Object.values(rawChoices ?? {});
+    const match = choices.find((choice) => {
         const localized = game.i18n.localize(choice);
         return normalizeName(choice) === normalizeName(value) || normalizeName(localized) === normalizeName(value);
     });
@@ -131,10 +180,12 @@ function applyVampireChoice(update, field, rawValue) {
 async function confirmImport(actor, character) {
     const name = escapeHtml(getCharacterName(character));
     const actorName = escapeHtml(actor.name);
+    const config = getPresetConfig(character);
     const key = actor.type === "PC" ? "VTM20Importer.Dialog.ConfirmPCText" : "VTM20Importer.Dialog.ConfirmText";
     const content = `<p>${game.i18n.format(key, {
         character: name,
-        actor: actorName
+        actor: actorName,
+        template: escapeHtml(config.template.name)
     })}</p>`;
     const DialogV2 = foundry.applications?.api?.DialogV2;
 

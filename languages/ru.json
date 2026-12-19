@@ -3,12 +3,13 @@
     "Dialog": {
       "Title": "Импорт персонажа VTM20",
       "ConfirmText": "Импортировать <strong>{character}</strong> в лист <strong>{actor}</strong>? Значения персонажа будут заменены; предметы, созданные вручную, останутся.",
-      "ConfirmPCText": "Импортировать <strong>{character}</strong> в лист PC <strong>{actor}</strong>? При необходимости будет установлен шаблон Vampire [modern], заменён текущий шаблон и некоторые параметры листа. Значения персонажа будут заменены.",
+      "ConfirmPCText": "Импортировать <strong>{character}</strong> в лист PC <strong>{actor}</strong>? При необходимости будет установлен шаблон {template}, заменён текущий шаблон и некоторые параметры листа. Значения персонажа будут заменены.",
       "ImportButton": "Импортировать JSON",
       "CancelButton": "Отмена"
     },
     "Notifications": {
-      "VampireOnly": "Импорт поддерживается только для актёров типа Vampire и PC.",
+      "UnsupportedActor": "Импорт поддерживается только для актёров типа Vampire, Mage, Changeling и PC.",
+      "PresetMismatch": "Пресет {preset} требует актёра типа {expected} или PC, но открыт лист типа {actual}.",
       "InvalidFile": "Не удалось прочитать файл персонажа: {message}",
       "Complete": "Персонаж {name} импортирован. Создано элементов: {created}, обновлено: {updated}.",
       "Failed": "Импорт не выполнен: {message}"
