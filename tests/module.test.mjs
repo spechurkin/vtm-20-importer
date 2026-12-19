@@ -19,3 +19,22 @@ test("adds the import control to owned PC sheets only", () => {
     hook({actor: {type: "PC", isOwner: false}}, unowned);
     assert.deepEqual(unowned, []);
 });
+
+test("adds the import button to owned Vampire, Mage, and Changeling sheets only", () => {
+    const hook = hooks.get("getActorSheetHeaderButtons");
+    for (const type of ["Vampire", "Mage", "Changeling"]) {
+        const buttons = [];
+        const sheet = {actor: {type, isOwner: true}};
+        hook(sheet, buttons);
+        hook(sheet, buttons);
+        assert.equal(buttons.length, 1);
+        assert.equal(buttons[0].class, "vtm20-import-character");
+        assert.equal(typeof buttons[0].onclick, "function");
+    }
+    const unsupported = [];
+    hook({actor: {type: "Werewolf", isOwner: true}}, unsupported);
+    assert.deepEqual(unsupported, []);
+    const unowned = [];
+    hook({actor: {type: "Mage", isOwner: false}}, unowned);
+    assert.deepEqual(unowned, []);
+});
