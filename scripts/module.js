@@ -14,3 +14,16 @@ Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
     });
 });
 
+Hooks.on("getHeaderControlsPCActorSheet", (sheet, controls) => {
+    const actor = sheet.actor ?? sheet.document;
+    if (game.system.id !== "worldofdarkness" || actor?.type !== "PC" || !actor.isOwner) return;
+    if (controls.some((control) => control.action === "vtm20-import-character")) return;
+
+    controls.unshift({
+        action: "vtm20-import-character",
+        label: game.i18n.localize("VTM20Importer.Dialog.ImportButton"),
+        icon: "fa-solid fa-file-import",
+        onClick: () => chooseAndImportCharacter(actor, sheet)
+    });
+});
+

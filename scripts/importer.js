@@ -1,9 +1,10 @@
 import {buildActorUpdate, buildItemSpecs, getCharacterName, parseCharacterExport} from "./parser.js";
+import {importPCCharacter} from "./pc-importer.js";
 
-export const MODULE_ID = "vtm-20-exporter";
+export const MODULE_ID = "vtm-20-importer";
 
 export async function chooseAndImportCharacter(actor, sheet) {
-    if (actor?.type !== "Vampire") {
+    if (!["Vampire", "PC"].includes(actor?.type)) {
         ui.notifications.warn(game.i18n.localize("VTM20Importer.Notifications.VampireOnly"));
         return;
     }
@@ -42,8 +43,11 @@ export async function chooseAndImportCharacter(actor, sheet) {
 }
 
 export async function importCharacter(actor, character) {
+    if (actor.type === "PC") {
+        return importPCCharacter(actor, character);
+    }
     if (actor.type !== "Vampire") {
-        throw new Error("Only Vampire actors are supported.");
+        throw new Error("Only Vampire and PC actors are supported.");
     }
 
     const update = buildActorUpdate(character);
@@ -59,7 +63,7 @@ export async function importCharacter(actor, character) {
     return itemResult;
 }
 
-async function synchronizeItems(actor, specs) {
+export async function synchronizeItems(actor, specs) {
     const desiredKeys = new Set(specs.map((spec) => spec.sourceKey));
     const importedItems = actor.items.filter((item) => item.getFlag(MODULE_ID, "sourceKey"));
     const staleIds = importedItems
@@ -127,7 +131,8 @@ function applyVampireChoice(update, field, rawValue) {
 async function confirmImport(actor, character) {
     const name = escapeHtml(getCharacterName(character));
     const actorName = escapeHtml(actor.name);
-    const content = `<p>${game.i18n.format("VTM20Importer.Dialog.ConfirmText", {
+    const key = actor.type === "PC" ? "VTM20Importer.Dialog.ConfirmPCText" : "VTM20Importer.Dialog.ConfirmText";
+    const content = `<p>${game.i18n.format(key, {
         character: name,
         actor: actorName
     })}</p>`;

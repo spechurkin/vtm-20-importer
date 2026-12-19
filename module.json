@@ -1,5 +1,5 @@
 {
-  "id": "vtm-20-exporter",
+  "id": "vtm-20-importer",
   "title": "VTM20 Character Importer",
   "description": "Импортер листа Вампира в Foundry VTT с сайта trechkalov.com",
   "version": "1.0.0",

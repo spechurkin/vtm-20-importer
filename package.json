@@ -1,5 +1,5 @@
 {
-  "name": "vtm-20-exporter",
+  "name": "vtm-20-importer",
   "version": "1.0.0",
   "private": true,
   "type": "module",
